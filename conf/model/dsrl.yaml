@@ -1,0 +1,58 @@
+_target_: rpl.models.rl.dsrl.DSRLModel
+model_name: dsrl
+device: "cuda:0"
+network_path: null
+base_policy_path: null
+n_critics: 2
+backup_entropy: false
+action_magnitude: 1.5
+horizon_steps: ${horizon_steps}
+action_dim: ${action_dim}
+
+# Frozen base diffusion policy (loaded from checkpoint)
+base_policy:
+  _target_: rpl.models.diffusion.diffusion.DiffusionModel
+  model_name: diffusion_base
+  predict_epsilon: True
+  denoised_clip_value: 1.0
+  network_path: null
+  network:
+    _target_: rpl.models.diffusion.mlp_diffusion.DiffusionMLP
+    time_dim: 16
+    mlp_dims: [512, 512, 512]
+    activation_type: Mish
+    use_layernorm: False
+    residual_style: True
+    cond_dim: ${eval:'${obs_dim} * ${cond_steps}'}
+    horizon_steps: ${horizon_steps}
+    action_dim: ${action_dim}
+  horizon_steps: ${horizon_steps}
+  obs_dim: ${obs_dim}
+  action_dim: ${action_dim}
+  denoising_steps: 20
+  use_ddim: True
+  ddim_steps: 5
+  device: ${device}
+
+# Noise actor: obs -> noise (horizon_steps * action_dim)
+actor:
+  _target_: rpl.models.rl.dsrl.NoiseActor
+  cond_dim: ${eval:'${obs_dim} * ${cond_steps}'}
+  noise_dim: ${eval:'${horizon_steps} * ${action_dim}'}
+  mlp_dims: [512, 512, 512]
+  activation_type: Tanh
+  use_layernorm: True
+  std_min: 0.01
+  std_max: 1.5
+
+# Critic: evaluates (obs, noise) pairs
+# Reuse CriticObsAct where "action" is actually the noise vector
+critic:
+  _target_: rpl.models.common.critic.CriticObsAct
+  cond_dim: ${eval:'${obs_dim} * ${cond_steps}'}
+  action_dim: ${action_dim}
+  action_steps: ${horizon_steps}
+  mlp_dims: [512, 512, 512]
+  activation_type: Tanh
+  use_layernorm: True
+  double_q: False

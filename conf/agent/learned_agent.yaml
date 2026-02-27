@@ -1,0 +1,11 @@
+_target_: rpl.agents.learned_agent.LearnedAgent
+agent_name: learned_agent
+version: 0
+
+
+model: ${model}
+
+# model:
+#   _target_: rpl.models.basic_mlp.MLP
+#   input_dim: 4
+#   output_dim: 1

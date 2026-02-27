@@ -1,0 +1,12 @@
+_target_: rpl.agents.hitl.robomimic_lift_intervention_agent.RobomimicLiftInterventionAgent
+agent_name: robomimic_lift_synthint
+version: 0
+
+model: ${model}
+expert_agent: ${expert_agent}
+normalization_path: ${normalization_path}
+
+takeover_threshold: 0.05
+warmup_steps: 20
+intervention_rate: 1.0
+reward_intervention: 0.0

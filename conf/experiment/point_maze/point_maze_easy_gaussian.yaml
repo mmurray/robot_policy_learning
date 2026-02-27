@@ -1,0 +1,12 @@
+
+
+# @package _global_
+defaults:
+  - point_maze_easy
+  - /model: gaussian
+  - override /agent: learned_agent
+
+horizon_steps: 2
+act_steps: 2
+cond_steps: 1
+device: "cuda:0"

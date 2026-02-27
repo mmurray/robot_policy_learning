@@ -1,0 +1,93 @@
+
+# @package _global_
+defaults:
+  - point_maze/point_maze_open_diffusion
+  - /trainer: diffusion_idql_trainer
+  # - /dataset@offline_dataset: hdf5_seq_qlearn_dataset
+  - /agent@expert_agent: point_maze_open_expert_agent
+  - override /model: diffusion_idql
+  - override /agent: synthetic_intervention_agent
+
+device: "cuda:0"
+num_envs: 100
+
+obs_dim: 6
+cond_steps: 1
+action_dim: 2
+horizon_steps: 2
+act_steps: 2
+
+max_steps: 150
+
+agent:
+  # reward_intervention: -1.0
+  reward_intervention: 0.0
+  intervention_rate: 0.25
+  # intervention_rate: 0.25 # 1.0
+  # intervention_rate: 0.19 # 0.75
+  # intervention_rate: 0.12 # 0.5
+  # intervention_rate: 0.06 # 0.25
+  # intervention_rate: 0.025 # 0.1
+  mock_precision: 0.5
+  mock_recall: 1.0
+  # use_accuracy_mode: true
+  # mock_accuracy: 0.5
+  decision_cooldown: 100
+  expert_accuracy: 0.1
+  expert_error_burst_length: 10
+  expert_error_mode: random_action
+
+trainer:
+  num_envs: ${num_envs}
+  best_reward_threshold_for_success: 1
+  sparse_reward: True
+  val_freq: 2
+  num_train_iters: 30
+  takeover_terminal_state: False
+
+# train_dataset:
+#   dataset_path: "/data/dppo/data/furniture/one_leg_low/train.npz"
+#   cond_steps: ${cond_steps}
+
+# eval:
+#   num_episodes: 100
+
+
+model:
+  # network_path: /data/rpl/training_runs/point_maze_diffusion_2025-05-31_22-34-03/final_model.pt
+  # network_path: /data/rpl/training_runs/point_maze_diffusion_2025-05-31_22-34-03/final_model.pt
+  # SR30-45 (10 demos):
+  network_path: /data/rpl/training_runs/point_maze_diffusion_2025-06-05_20-30-48/final_model.pt
+  # gamma_denoising: 0.99
+  # clip_ploss_coef: 0.01
+  # clip_ploss_coef_base: 0.01
+  # clip_ploss_coef_rate: 3
+  # randn_clip_value: 3
+  # min_sampling_denoising_std: 0.1
+  # min_logprob_denoising_std: 0.1
+  actor:
+    time_dim: 16
+    mlp_dims: [256, 256, 256]
+    cond_mlp_dims: null
+    use_layernorm: True
+    residual_style: True
+    activation_type: Mish
+  critic_q:
+    _target_: rpl.models.common.critic.CriticObsAct
+    action_dim: ${action_dim}
+    action_steps: ${act_steps}
+    cond_dim: ${eval:'${obs_dim} * ${cond_steps}'}
+    mlp_dims: [128, 128, 128]
+    activation_type: Mish
+    residual_style: True
+  critic_v:
+    _target_: rpl.models.common.critic.CriticObs
+    cond_dim: ${eval:'${obs_dim} * ${cond_steps}'}
+    mlp_dims: [128, 128, 128]
+    activation_type: Mish
+    residual_style: True
+  use_ddim: False
+  denoising_steps: 100  # Fewer denoising steps needed
+  ddim_steps: 3  # Fewer DDIM steps for simpler environment
+  ft_denoising_steps: 3  # Fewer fine-tuning steps
+

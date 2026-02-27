@@ -1,0 +1,17 @@
+
+# @package _global_
+defaults:
+  - point_maze/point_maze_easy
+  - override /agent: point_maze_open_expert_agent
+  # - env: grid_world_env
+
+max_steps: 110
+
+# env:
+#   env:
+#     env:
+#       continuing_task: True
+
+
+agent:
+  dt: 0.01

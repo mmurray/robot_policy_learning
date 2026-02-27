@@ -1,0 +1,24 @@
+_target_: rpl.models.diffusion.diffusion_eval.DiffusionEval
+model_name: diffusion
+ft_denoising_steps: 0
+predict_epsilon: True
+denoised_clip_value: 1.0
+randn_clip_value: 3
+use_ddim: True
+ddim_steps: 5
+network_path: null
+network:
+  _target_: rpl.models.diffusion.mlp_diffusion.DiffusionMLP
+  time_dim: 32
+  mlp_dims: [1024, 1024, 1024, 1024, 1024, 1024, 1024]
+  # cond_mlp_dims: [512, 64]
+  use_layernorm: True # needed for larger MLP
+  residual_style: True
+  cond_dim: ${eval:'${obs_dim} * ${cond_steps}'}
+  horizon_steps: ${horizon_steps}
+  action_dim: ${action_dim}
+horizon_steps: ${horizon_steps}
+obs_dim: ${obs_dim}
+action_dim: ${action_dim}
+denoising_steps: 100
+device: 'cuda:0'

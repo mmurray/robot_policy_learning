@@ -1,0 +1,59 @@
+# defaults:
+  # - /experiments/${defaults.exp}  # Set the default experiment setup
+
+defaults:
+  - _self_
+  - experiment: None
+
+# Global configurations that apply to all experiments can go here
+data_root: ${oc.env:RPL_DATA_ROOT, /data/rpl}
+logging: info
+seed: 42
+device: "cuda:0"
+render: False
+
+# horizon_steps defines how many steps into the future the actor considers when generating actions
+horizon_steps: 1
+act_steps: ${horizon_steps}
+# cond_steps refers to the number of past steps (or observations) the model conditions on when making predictions
+cond_steps: 1
+# dimensionality of observations
+obs_dim: 6
+# dimensionality of actions
+action_dim: 2
+
+train_env: false
+val_env: false
+train_dataset: false
+val_dataset: false
+
+num_envs: 1 # number of async envs
+
+max_steps: 100
+
+env_name: ""
+
+eval:
+  evaluation_name: ${env.env_name}_${agent.agent_name}_${agent.version}_${collection.num_episodes}_${now:%Y-%m-%d}_${now:%H-%M-%S}_${seed}
+  max_steps: ${max_steps}
+  num_episodes: 10
+  output: ${data_root}/evaluations
+  save_videos: False
+  best_reward_threshold_for_success: 1
+  sparse_reward: True
+  warmup_steps: 0
+
+
+collection:
+  collection_name: ${env.env_name}_${agent.agent_name}_${agent.version}_${collection.num_episodes}_${now:%Y-%m-%d}_${now:%H-%M-%S}_${seed}
+  max_steps: ${max_steps}
+  num_episodes: 10
+  save_videos: False
+  resize_images: False
+  output: ${data_root}/collections
+
+use_wandb: True
+wandb:
+  entity: ${oc.env:RPL_WANDB_ENTITY, mmurr}
+  project: ${oc.env:RPL_WANDB_PROJECT, hcrl_policy_models}
+  run: "run_${now:%Y-%m-%d}_${now:%H-%M-%S}_${seed}"

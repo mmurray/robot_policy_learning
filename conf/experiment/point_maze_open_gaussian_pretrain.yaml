@@ -1,0 +1,47 @@
+
+
+# @package _global_
+defaults:
+  - point_maze_open_gaussian
+  - /trainer: bc_trainer
+  - /dataset@train_dataset: h5_seq_dataset
+  - /dataset@val_dataset: h5_seq_dataset
+
+train_dataset:
+  file_paths: ["${data_root}/collections/point_maze_open_expert_1000.hdf5"]
+  cond_steps: ${cond_steps}
+
+val_dataset:
+  file_paths: ["${data_root}/collections/point_maze_open_expert_validation_1k.hdf5"]
+  cond_steps: ${cond_steps}
+
+trainer:
+  batch_size: 128
+  epochs: 25
+  learning_rate: 1e-4
+  weight_decay: 1e-6
+  first_cycle_steps: 25
+  warmup_steps: 2
+  min_lr: 1e-5
+  val_freq: 10
+
+model:
+  _target_: rpl.models.common.gaussian.GaussianModel
+  network:
+    _target_: rpl.models.common.mlp_gaussian.Gaussian_MLP
+    mlp_dims: [256, 256, 256, 256]
+    residual_style: True
+    use_layernorm: True
+    fixed_std: 0.1
+    learn_fixed_std: false
+    cond_dim: ${eval:'${obs_dim} * ${cond_steps}'}
+    horizon_steps: ${horizon_steps}
+    action_dim: ${action_dim}
+  horizon_steps: ${horizon_steps}
+# model:
+
+# model:
+#   network:
+#     mlp_dims: [256, 256, 256]
+#     use_layernorm: False
+#     residual_style: False

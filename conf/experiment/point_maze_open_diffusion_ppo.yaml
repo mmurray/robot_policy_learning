@@ -1,0 +1,49 @@
+# @package _global_
+defaults:
+  - point_maze_open_diffusion
+  - /trainer: diffusion_ppo_trainer
+  # - /dataset@train_dataset: seq_dataset
+  - override /model: diffusion_ppo
+  # - /dataset@val_dataset: h5_seq_dataset
+  # - /val_dataset@dataset: h5_seq_dataset
+
+device: "cuda:0"
+num_envs: 1000
+
+trainer:
+  best_reward_threshold_for_success: 1
+  sparse_reward: True
+
+# train_dataset:
+#   dataset_path: "/data/dppo/data/furniture/one_leg_low/train.npz"
+#   cond_steps: ${cond_steps}
+
+eval:
+  num_episodes: 100
+
+
+model:
+  gamma_denoising: 0.99
+  clip_ploss_coef: 0.01
+  clip_ploss_coef_base: 0.01
+  clip_ploss_coef_rate: 3
+  randn_clip_value: 3
+  min_sampling_denoising_std: 0.1
+  min_logprob_denoising_std: 0.1
+  actor:
+    time_dim: 16
+    mlp_dims: [256, 256, 256]
+    # cond_mlp_dims: [128, 32]
+    use_layernorm: True
+    residual_style: True
+    activation_type: ReLU
+  critic:
+    _target_: rpl.models.common.critic.CriticObs
+    cond_dim: ${eval:'${obs_dim} * ${cond_steps}'}
+    mlp_dims: [128, 128, 128]
+    activation_type: Mish
+    residual_style: True
+  use_ddim: True
+  denoising_steps: 50  # Fewer denoising steps needed
+  ddim_steps: 3  # Fewer DDIM steps for simpler environment
+  ft_denoising_steps: 3  # Fewer fine-tuning steps

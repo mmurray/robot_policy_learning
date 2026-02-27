@@ -1,0 +1,71 @@
+# @package _global_
+# DSRL finetune for robomimic Lift with synthetic interventions
+# Usage: python -m rpl.scripts.train_model experiment=robomimic/lift_dsrl_intervention model.network_path=/path/to/pretrained.pt
+#
+# Override intervention mode via CLI:
+#   trainer.intervention_mode=direct_action
+#   trainer.intervention_mode=direct_action_plus_noise
+#   trainer.intervention_mode=inverse_noise
+
+defaults:
+  - /model: diffusion
+  - /trainer: dsrl_trainer
+
+env_name: lift
+obs_dim: 19
+action_dim: 7
+horizon_steps: 4
+act_steps: 4
+cond_steps: 1
+
+# No env needed (trainer creates its own SB3 envs)
+env: null
+num_envs: 0
+
+env_meta_path: "${data_root}/robomimic/env_meta/lift.json"
+normalization_path: "${data_root}/robomimic/lift/normalization.npz"
+
+model:
+  network_path: null
+  network:
+    time_dim: 16
+    mlp_dims: [512, 512, 512]
+    residual_style: True
+    use_layernorm: False
+    activation_type: Mish
+  denoising_steps: 20
+  predict_epsilon: True
+  denoised_clip_value: 1.0
+  randn_clip_value: 3
+  use_ddim: True
+  ddim_steps: 8
+
+trainer:
+  env_name: ${env_name}
+  env_meta_path: ${env_meta_path}
+  normalization_path: ${normalization_path}
+  low_dim_keys: ['robot0_eef_pos', 'robot0_eef_quat', 'robot0_gripper_qpos', 'object']
+  max_episode_steps: 300
+  reward_offset: 1
+  n_envs: 4
+  n_eval_envs: 25
+  # Intervention
+  intervention_mode: direct_action_plus_noise
+  intervention_config:
+    takeover_threshold: 0.05
+    warmup_steps: 20
+    intervention_rate: 1.0
+    reward_takeover_penalty: 0.0
+    reward_expert_bonus: 0.0
+    inverse_inversion_method: hybrid
+    inverse_ddim_inversion_steps: null
+    inverse_lr: 0.1
+    inverse_optimizer_steps: 10
+    inverse_n_restarts: 1
+    inverse_regularization: 0.01
+    inverse_ddim_steps_override: null
+    inverse_compile_model: true
+    expert_critic_enabled: false
+    expert_critic_grad_steps: 5
+    expert_critic_weight: 1.0
+    expert_transition_buffer_size: 10000

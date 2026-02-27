@@ -1,0 +1,14 @@
+_target_: rpl.agents.hitl.point_maze_synthetic_intervention_agent.PointMazeSyntheticInterventionAgent
+agent_name: synthint_agent
+version: 0
+
+model: ${model}
+expert_agent: ${expert_agent}
+
+reward_intervention: 0.0
+
+
+# model:
+#   _target_: rpl.models.basic_mlp.MLP
+#   input_dim: 4
+#   output_dim: 1

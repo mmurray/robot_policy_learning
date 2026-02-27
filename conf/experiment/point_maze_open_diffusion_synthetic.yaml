@@ -1,0 +1,59 @@
+
+
+# @package _global_
+defaults:
+  - point_maze_open_diffusion
+  - /trainer: bc_trainer
+  - /model@expert_model: diffusion_ppo
+  - override /agent: synthetic_intervention_agent
+  - override /model: diffusion_eval
+
+num_envs: 1000
+device: "cuda:0"
+
+eval:
+  num_episodes: 1000
+  best_reward_threshold_for_success: 1
+
+collection:
+  num_episodes: 1000
+
+model:
+  ft_denoising_steps: 0
+  network:
+    time_dim: 16
+    mlp_dims: [256, 256, 256]
+    cond_mlp_dims: [128, 32]
+    use_layernorm: True
+    residual_style: True
+# model:
+
+agent:
+  takeover_threshold: 1.0
+  release_threshold: 0.5
+
+expert_model:
+  gamma_denoising: 0.99
+  clip_ploss_coef: 0.01
+  clip_ploss_coef_base: 0.01
+  clip_ploss_coef_rate: 3
+  randn_clip_value: 3
+  min_sampling_denoising_std: 0.1
+  min_logprob_denoising_std: 0.1
+  actor:
+    time_dim: 16
+    mlp_dims: [256, 256, 256]
+    cond_mlp_dims: [128, 32]
+    use_layernorm: True
+    residual_style: True
+    activation_type: ReLU
+  critic:
+    _target_: rpl.models.common.critic.CriticObs
+    cond_dim: ${eval:'${obs_dim} * ${cond_steps}'}
+    mlp_dims: [128, 128, 128]
+    activation_type: Mish
+    residual_style: True
+  use_ddim: True
+  denoising_steps: 50  # Fewer denoising steps needed
+  ddim_steps: 3  # Fewer DDIM steps for simpler environment
+  ft_denoising_steps: 3  # Fewer fine-tuning steps

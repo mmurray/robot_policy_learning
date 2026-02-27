@@ -1,0 +1,48 @@
+# @package _global_
+defaults:
+  - /model: diffusion
+  - /trainer: dsrl_trainer
+
+env_name: square
+obs_dim: 23
+action_dim: 7
+horizon_steps: 4
+act_steps: 4
+cond_steps: 1
+
+env: null
+num_envs: 0
+
+env_meta_path: "${data_root}/robomimic/env_meta/square.json"
+normalization_path: "${data_root}/robomimic/square/normalization.npz"
+
+model:
+  network_path: null
+  network:
+    time_dim: 32
+    mlp_dims: [1024, 1024, 1024]
+    cond_mlp_dims: [512, 64]
+    residual_style: True
+    use_layernorm: False
+    activation_type: Mish
+  denoising_steps: 100
+  predict_epsilon: True
+  denoised_clip_value: 1.0
+  randn_clip_value: 3
+  use_ddim: True
+  ddim_steps: 8
+
+trainer:
+  env_name: ${env_name}
+  env_meta_path: ${env_meta_path}
+  normalization_path: ${normalization_path}
+  low_dim_keys: ['robot0_eef_pos', 'robot0_eef_quat', 'robot0_gripper_qpos', 'object']
+  max_episode_steps: 400
+  reward_offset: 1
+  n_envs: 4
+  n_eval_envs: 25
+  utd: 20
+  gamma: 0.999
+  init_rollout_steps: 2001
+  eval_freq: 4000
+  save_freq: 1000000

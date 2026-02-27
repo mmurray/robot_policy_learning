@@ -1,0 +1,5 @@
+_target_: rpl.data.seq_dataset.StitchedSequenceDataset
+
+dataset_path: "/foobar"
+horizon_steps: ${horizon_steps}
+cond_steps: ${cond_steps}

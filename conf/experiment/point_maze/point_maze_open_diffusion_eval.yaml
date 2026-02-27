@@ -1,0 +1,26 @@
+
+
+# @package _global_
+defaults:
+  - point_maze/point_maze_open_diffusion
+  - /trainer: bc_trainer
+  - override /model: diffusion_eval
+
+num_envs: 1000
+device: "cuda:0"
+
+eval:
+  num_episodes: 1000
+  best_reward_threshold_for_success: 1
+
+model:
+  ft_denoising_steps: 0
+  network:
+    time_dim: 16
+    mlp_dims: [256, 256, 256]
+    cond_mlp_dims: null
+    # cond_mlp_dims: [128, 32]
+    use_layernorm: True
+    residual_style: True
+    activation_type: Mish
+# model:

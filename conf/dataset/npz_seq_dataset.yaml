@@ -1,0 +1,7 @@
+_target_: rpl.data.npz_seq_dataset.NpzSequenceDataset
+
+dataset_path: ""
+horizon_steps: ${horizon_steps}
+cond_steps: ${cond_steps}
+max_n_episodes: 100000
+device: "cuda:0"

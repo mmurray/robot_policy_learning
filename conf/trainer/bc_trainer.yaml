@@ -1,0 +1,16 @@
+
+defaults:
+  - base_trainer
+
+_target_: rpl.trainers.bc_trainer.BCTrainer
+
+# batch_size: 10
+run_name: ${env.env_name}_${model.model_name}_${now:%Y-%m-%d}_${now:%H-%M-%S}
+batch_size: 64
+epochs: 50
+learning_rate: 1e-4
+weight_decay: 1e-6
+first_cycle_steps: 8000
+warmup_steps: 100
+min_lr: 1e-5
+output_dir: ${data_root}/training_runs/${trainer.run_name}

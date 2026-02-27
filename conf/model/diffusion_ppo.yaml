@@ -1,0 +1,52 @@
+_target_: rpl.models.diffusion.diffusion_ppo.PPODiffusion
+model_name: diffusion
+predict_epsilon: True
+denoised_clip_value: 1.0
+
+# HPs
+gamma_denoising: 0.9
+clip_ploss_coef: 0.001
+clip_ploss_coef_base: 0.001
+clip_ploss_coef_rate: 3
+randn_clip_value: 3
+min_sampling_denoising_std: 0.04
+
+#
+network_path: null
+
+actor:
+  _target_: rpl.models.diffusion.mlp_diffusion.DiffusionMLP
+  time_dim: 32
+  mlp_dims: [1024, 1024, 1024, 1024, 1024, 1024, 1024]
+  # cond_mlp_dims: [512, 64]
+  use_layernorm: True # needed for larger MLP
+  residual_style: True
+  cond_dim: ${eval:'${obs_dim} * ${cond_steps}'}
+  horizon_steps: ${horizon_steps}
+  action_dim: ${action_dim}
+critic:
+  _target_: rpl.models.common.critic.CriticObs
+  cond_dim: ${eval:'${obs_dim} * ${cond_steps}'}
+  mlp_dims: [512, 512, 512]
+  activation_type: Mish
+  residual_style: True
+horizon_steps: ${horizon_steps}
+obs_dim: ${obs_dim}
+action_dim: ${action_dim}
+denoising_steps: 100
+
+learn_eta: False
+eta:
+  base_eta: 1
+  input_dim: ${obs_dim}
+  mlp_dims: [256, 256]
+  action_dim: ${action_dim}
+  min_eta: 0.1
+  max_eta: 1.0
+  _target_: rpl.models.diffusion.eta.EtaFixed
+
+use_ddim: True
+ddim_steps: 5
+ft_denoising_steps: 5
+
+device: 'cuda:0'

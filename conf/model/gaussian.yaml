@@ -1,0 +1,20 @@
+_target_: rpl.models.common.gaussian.GaussianModel
+model_name: gaussian
+network_path: null
+device: "cuda:0"
+tanh_output: false
+randn_clip_value: 10
+horizon_steps: ${horizon_steps}
+# obs_dim: ${obs_dim}
+# action_dim: ${action_dim}
+
+network:
+  _target_: rpl.models.common.mlp_gaussian.Gaussian_MLP
+  mlp_dims: [512, 512, 512]
+  cond_dim: ${eval:'${obs_dim} * ${cond_steps}'}
+  horizon_steps: ${horizon_steps}
+  action_dim: ${action_dim}
+  # output_dim: ${eval:'${action_dim} * ${horizon_steps} * 2'}  # Mean and std
+  activation_type: Mish
+  residual_style: False
+  use_layernorm: False

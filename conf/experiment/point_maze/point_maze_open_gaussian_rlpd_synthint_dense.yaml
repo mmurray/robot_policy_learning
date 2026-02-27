@@ -1,0 +1,214 @@
+
+# @package _global_
+defaults:
+  - point_maze/point_maze_open_gaussian
+  - /trainer: gaussian_rlpd_trainer
+  - /dataset@offline_dataset: hdf5_seq_qlearn_dataset
+  - /agent@expert_agent: point_maze_open_expert_agent
+  - override /model: gaussian_rlpd
+  - override /agent: synthetic_intervention_agent
+
+device: "cuda:0"
+num_envs: 100
+
+obs_dim: 6
+cond_steps: 1
+action_dim: 2
+horizon_steps: 2
+act_steps: 2
+
+max_steps: 150
+
+# max_steps: 200
+agent:
+  reward_intervention: 0.0
+  # reward_intervention: 0.0
+  # intervention_rate: 0.0
+  intervention_rate: 0.25
+
+
+offline_dataset:
+  file_paths: [
+    # "${data_root}/collections/point_maze_open_expert_100.hdf5",
+    "${data_root}/collections/point_maze_open_expert_1000.hdf5",
+    "${data_root}/collections/point_maze_open_gauss10_sr25_100.hdf5",
+    "${data_root}/collections/point_maze_open_gauss100_sr75_100.hdf5",
+  ]
+  # file_paths: ["${data_root}/collections/point_maze_gaussian50_5000.hdf5"]
+  # file_paths: [
+  #   "/data/rpl/collections/point_maze_open_gaussian85_5000.hdf5",
+  #   "/data/rpl/collections/point_maze_open_expert_5000.hdf5"
+  # ]
+  cond_steps: ${cond_steps}
+  reward_spread_steps: 3
+  reward_propagation: True
+  # densify_rewards: True
+  # pre_intervention_steps: 5
+  reward_processor: null
+  # reward_processor:
+  #   _target_: rpl.data.processors.reward_processors.DenseInterventionRewardProcessor
+  #   pre_intervention_steps: 5
+  # reward_processor:
+  #   _target_: rpl.data.processors.reward_processors.LastInterventionRewardProcessor
+  #   bad_reward: 0
+  #   good_reward: 1
+  #   intervention_reward: 0
+    
+  
+  # get_mc_return: true
+  # discount_factor: 0.99  # or whatever your gamma is
+
+trainer:
+  # reset_within_step: True
+  takeover_terminal_state: False
+  best_reward_threshold_for_success: 1
+  sparse_reward: True
+  num_train_iters: 250
+  save_model_freq: 10
+  n_explore_steps: 0
+  n_eval_episode: ${num_envs}
+  agent: ${agent}
+
+  actor_lr: 3e-6
+  critic_lr: 3e-4
+  # alpha_lr: 3e-4
+  alpha_lr: 1e-4
+  critic_num_update: 20
+  gamma: 0.99
+  buffer_size: 200000
+
+  actor_lr_scheduler:
+    first_cycle_steps: 400
+    min_lr: 1e-6
+    warmup_steps: 10
+
+  critic_lr_scheduler:
+    first_cycle_steps: 400
+    min_lr: 1e-6
+    warmup_steps: 10
+
+  ###
+  # actor_lr: 5e-5
+  init_temperature: 0.3
+  # entropy_lr: 0.00001
+  # actor_lr: 5e-5
+  # actor_lr: 3e-5
+  # actor_lr_scheduler:
+  #   warmup_steps: 50
+  # critic_lr: 3e-4
+  # critic_num_update: 20
+  # target_ema_rate: 0.005
+  target_entropy: -4
+  # target_entropy: -4
+  # use_kl_loss: false
+  # kl_coef: 0.0
+  # # kl_coef_anneal_iters: 1000
+  # alpha_lr: 1e-5 # NEW
+  # scale_reward_factor: 1
+  # max_grad_norm: 1.0
+  ###
+  # use_kl_loss: True
+  reward_processor: null
+  # reward_processor:
+  #   _target_: rpl.data.processors.reward_processors.DenseInterventionRewardProcessor
+  #   pre_intervention_steps: 5
+  # reward_processor:
+  #   _target_: rpl.data.processors.reward_processors.LastInterventionRewardProcessor
+  #   bad_reward: 0
+  #   good_reward: 1
+  #   intervention_reward: 0
+
+model:
+  # network_path: /data/rpl/training_runs/point_maze_gaussian_2025-05-30_12-42-31/final_model.pt
+  # 100 demos, 75% SR
+  network_path: /data/rpl/training_runs/point_maze_gaussian_2025-06-01_12-40-30/final_model.pt
+  
+  # 25 demos, 42% SR
+  # network_path: /data/rpl/training_runs/point_maze_gaussian_2025-06-01_11-58-18/final_model.pt
+
+  # HIL-serl one (only 10 demos, uses learned std and 256x2):
+  # network_path: /data/rpl/training_runs/point_maze_gaussian_2025-05-30_20-47-51/final_model.pt
+  actor:
+    mlp_dims: [256, 256, 256]
+    residual_style: True
+    use_layernorm: True
+    ###
+    # fixed_std: 0.5
+    # fixed_std: 0.1
+    fixed_std: 0.15
+    learn_fixed_std: true
+    std_min: 1e-3
+    std_max: 0.3
+    tanh_output: false # squash after sampling instead
+    ###
+  critic:
+    mlp_dims: [128, 128, 128]
+    double_q: false # use ensemble
+  ###
+  tanh_output: true
+  n_critics: 4
+  ###
+    # residual_style: True
+    # use_layernorm: True
+
+
+# expert_model:
+#   _target_: rpl.models.common.gaussian.GaussianModel
+#   randn_clip_value: 3
+#   network_path: "/data/rpl/training_runs/point_maze_gaussian_2025-05-07_16-31-30/final_model.pt"
+#   network:
+#     _target_: rpl.models.common.mlp_gaussian.Gaussian_MLP
+#     mlp_dims: [256, 256, 256]
+#     residual_style: True
+#     use_layernorm: True
+#     fixed_std: 0.1
+#     cond_dim: ${eval:'${obs_dim} * ${cond_steps}'}
+#     horizon_steps: ${horizon_steps}
+#     action_dim: ${action_dim}
+#   horizon_steps: ${horizon_steps}
+#   device: ${device}
+
+
+
+# trainer:
+#   num_envs: ${num_envs}
+#   best_reward_threshold_for_success: 1
+#   sparse_reward: true
+#   n_explore_steps: 10000
+#   critic_num_update: 4
+#   target_ema_rate: 0.005
+#   init_temperature: 0.1
+#   target_entropy: ${eval:'-${action_dim}'}
+#   scale_reward_factor: 1.0
+
+# model:
+#   actor:
+#     time_dim: 16
+#     mlp_dims: [256, 256, 256]
+#     cond_mlp_dims: [128, 32]
+#     use_layernorm: True
+#     residual_style: True
+#     activation_type: ReLU
+#   critic_q:
+#     _target_: rpl.models.common.critic.CriticObsAct
+#     action_dim: ${action_dim}
+#     action_steps: ${act_steps}
+#     cond_dim: ${eval:'${obs_dim} * ${cond_steps}'}
+#     mlp_dims: [128, 128, 128]
+#     activation_type: Mish
+#     residual_style: True
+#   critic_v: null  # RLPD doesn't use V-function
+#   use_ddim: false
+#   denoising_steps: 50
+#   ddim_steps: 3
+#   ft_denoising_steps: 3
+
+
+# model:
+#   network:
+#     mlp_dims: [256, 256, 256]
+#     use_layernorm: False
+#     residual_style: False
+# model:
+
+

@@ -1,0 +1,3 @@
+_target_: rpl.agents.planners.point_maze_umaze_expert_agent.PointMazeUMazeExpertAgent
+version: 0
+agent_name: expert

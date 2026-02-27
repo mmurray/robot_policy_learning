@@ -1,0 +1,77 @@
+defaults:
+  - base_trainer
+
+_target_: rpl.trainers.dsrl_trainer.DSRLTrainer
+
+# Override run_name (base_trainer's default references env.env_name which is null here)
+run_name: dsrl_${env_name}_${now:%Y-%m-%d}_${now:%H-%M-%S}
+
+# Algorithm
+algorithm: dsrl_na
+utd: 30
+layer_size: 2048
+num_layers: 3
+n_critics: 2
+use_layer_norm: True
+noise_critic_grad_steps: 10
+critic_backup_combine_type: min
+
+# Optimization
+actor_lr: 3e-4
+batch_size: 256
+tau: 0.005
+gamma: 0.99
+ent_coef: -1
+target_ent: 0.0
+train_freq: 1
+
+# SB3 env setup
+n_envs: 4
+n_eval_envs: 25
+max_episode_steps: 300
+reward_offset: 0
+action_magnitude: 1.5
+
+# RL training
+init_rollout_steps: 1501
+total_timesteps: 500000
+# SB3 callback counts per-vectorized-env steps, so divide by n_envs
+eval_freq: ${eval:'int(1000 / ${trainer.n_envs})'}
+n_eval_episodes: 200
+save_freq: 100000
+buffer_size: 10000000
+
+# Dims (resolved from global)
+act_steps: ${act_steps}
+obs_dim: ${obs_dim}
+action_dim: ${action_dim}
+
+# Robomimic (null by default, set in experiment config)
+env_name: ${env_name}
+env_meta_path: null
+normalization_path: null
+low_dim_keys: null
+
+# Intervention settings (null = disabled)
+intervention_mode: null  # 'direct_action', 'direct_action_plus_noise', 'inverse_noise'
+intervention_config:
+  takeover_threshold: 0.05
+  warmup_steps: 20
+  intervention_rate: 1.0
+  reward_takeover_penalty: 0.0   # negative value to penalize bad states (e.g., -0.5)
+  reward_expert_bonus: 0.0       # positive value to reward expert steps (e.g., 0.1)
+  # Inverse noise mapper settings (used when mode involves noise mapping)
+  inverse_inversion_method: hybrid  # 'adam', 'ddim', or 'hybrid'
+  inverse_ddim_inversion_steps: null  # null = model's ddim_steps
+  inverse_lr: 0.1
+  inverse_optimizer_steps: 10
+  inverse_n_restarts: 1
+  inverse_regularization: 0.01
+  inverse_ddim_steps_override: null  # null = half of model's ddim_steps
+  inverse_compile_model: true
+  expert_noise_buffer_size: 5000  # ring buffer for direct_action_plus_noise mode
+  # Expert critic training (extra gradient steps on expert transitions)
+  expert_critic_enabled: false
+  expert_critic_grad_steps: 5
+  expert_critic_weight: 1.0
+  expert_transition_buffer_size: 10000

@@ -1,0 +1,4 @@
+_target_: rpl.agents.planners.robomimic_lift_expert_agent.RobomimicLiftExpertAgent
+agent_name: robomimic_lift_expert
+version: 0
+normalization_path: ${normalization_path}

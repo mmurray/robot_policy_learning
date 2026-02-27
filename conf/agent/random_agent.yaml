@@ -1,0 +1,3 @@
+_target_: rpl.agents.random_agent.RandomAgent
+agent_name: random
+version: 0

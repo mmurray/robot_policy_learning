@@ -1,0 +1,41 @@
+# @package _global_
+defaults:
+  - point_maze_open_diffusion
+  - /trainer: rlpd_trainer
+  - override /model: diffusion_rlpd
+
+device: "cuda:0"
+num_envs: 1000
+
+trainer:
+  num_envs: ${num_envs}
+  best_reward_threshold_for_success: 1
+  sparse_reward: true
+  n_explore_steps: 10000
+  critic_num_update: 4
+  target_ema_rate: 0.005
+  init_temperature: 0.1
+  target_entropy: ${eval:'-${action_dim}'}
+  scale_reward_factor: 1.0
+
+model:
+  actor:
+    time_dim: 16
+    mlp_dims: [256, 256, 256]
+    cond_mlp_dims: [128, 32]
+    use_layernorm: True
+    residual_style: True
+    activation_type: ReLU
+  critic_q:
+    _target_: rpl.models.common.critic.CriticObsAct
+    action_dim: ${action_dim}
+    action_steps: ${act_steps}
+    cond_dim: ${eval:'${obs_dim} * ${cond_steps}'}
+    mlp_dims: [128, 128, 128]
+    activation_type: Mish
+    residual_style: True
+  critic_v: null  # RLPD doesn't use V-function
+  use_ddim: false
+  denoising_steps: 50
+  ddim_steps: 3
+  ft_denoising_steps: 3

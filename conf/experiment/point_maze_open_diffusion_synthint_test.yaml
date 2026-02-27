@@ -1,0 +1,23 @@
+
+
+# @package _global_
+defaults:
+  - point_maze_open_diffusion
+  - /agent@expert_agent: point_maze_open_expert_agent
+  - override /agent: synthetic_intervention_agent
+
+device: "cuda:0"
+
+model:
+  network:
+    time_dim: 16
+    mlp_dims: [512, 512, 512]
+    use_layernorm: False
+    residual_style: True
+    activation_type: Mish
+
+agent:
+  reward_intervention: 0.0
+  intervention_rate: 1.0
+  takeover_threshold: 0.2
+  release_threshold: 0.1

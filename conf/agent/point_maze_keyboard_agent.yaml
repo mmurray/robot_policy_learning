@@ -1,0 +1,3 @@
+_target_: rpl.agents.hitl.keyboard_agent.PointMazeKeyboardAgent
+version: 0
+agent_name: humankb

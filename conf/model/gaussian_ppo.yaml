@@ -1,0 +1,38 @@
+_target_: rpl.models.rl.gaussian_ppo.PPO_Gaussian
+model_name: gaussian_ppo
+horizon_steps: ${horizon_steps}
+# obs_dim: ${obs_dim}
+# action_dim: ${action_dim}
+
+# PPO-specific hyperparameters
+clip_ploss_coef: 0.2
+clip_vloss_coef: 0.2
+norm_adv: true
+
+# Gaussian policy parameters
+randn_clip_value: 5.0
+tanh_output: false
+network_path: null
+
+# Actor network
+actor:
+  _target_: rpl.models.common.mlp_gaussian.Gaussian_MLP
+  mlp_dims: [512, 512, 512]
+  residual_style: True
+  fixed_std: 0.1
+  learn_fixed_std: True
+  std_min: 0.01
+  std_max: 0.2
+  cond_dim: ${eval:'${obs_dim} * ${cond_steps}'}
+  horizon_steps: ${horizon_steps}
+  action_dim: ${action_dim}
+
+# Critic network
+critic:
+  _target_: rpl.models.common.critic.CriticObs
+  cond_dim: ${eval:'${obs_dim} * ${cond_steps}'}
+  mlp_dims: [512, 512, 512]
+  activation_type: Mish
+  residual_style: true
+
+device: 'cuda:0'

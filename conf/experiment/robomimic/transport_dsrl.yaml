@@ -1,0 +1,49 @@
+# @package _global_
+defaults:
+  - /model: diffusion
+  - /trainer: dsrl_trainer
+
+env_name: transport
+obs_dim: 59
+action_dim: 14
+horizon_steps: 8
+act_steps: 8
+cond_steps: 1
+
+env: null
+num_envs: 0
+
+env_meta_path: "${data_root}/robomimic/env_meta/transport.json"
+normalization_path: "${data_root}/robomimic/transport/normalization.npz"
+
+model:
+  network_path: null
+  network:
+    time_dim: 32
+    mlp_dims: [2048, 2048, 2048]
+    residual_style: True
+    use_layernorm: False
+    activation_type: Mish
+  denoising_steps: 100
+  predict_epsilon: True
+  denoised_clip_value: 1.0
+  randn_clip_value: 3
+  use_ddim: True
+  ddim_steps: 100
+
+trainer:
+  env_name: ${env_name}
+  env_meta_path: ${env_meta_path}
+  normalization_path: ${normalization_path}
+  low_dim_keys: ['robot0_eef_pos', 'robot0_eef_quat', 'robot0_gripper_qpos',
+                  'robot1_eef_pos', 'robot1_eef_quat', 'robot1_gripper_qpos', 'object']
+  max_episode_steps: 800
+  reward_offset: 1
+  n_envs: 4
+  n_eval_envs: 25
+  algorithm: dsrl_sac
+  utd: 20
+  layer_size: 128
+  action_magnitude: 1
+  init_rollout_steps: 20001
+  eval_freq: 8000

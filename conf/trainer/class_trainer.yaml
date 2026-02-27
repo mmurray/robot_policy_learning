@@ -1,0 +1,17 @@
+defaults:
+  - base_trainer
+
+_target_: rpl.trainers.class_trainer.ClassificationTrainer
+
+run_name: ${env.env_name}_${model.model_name}_${now:%Y-%m-%d}_${now:%H-%M-%S}
+batch_size: 64
+epochs: 50
+learning_rate: 1e-4
+weight_decay: 1e-6
+first_cycle_steps: 50
+warmup_steps: 5
+min_lr: 1e-6
+log_freq: 1
+save_model_freq: 5
+val_freq: 1
+task_type: binary

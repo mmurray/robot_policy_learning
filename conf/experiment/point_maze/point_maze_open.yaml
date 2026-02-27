@@ -1,0 +1,25 @@
+
+
+# @package _global_
+defaults:
+  - /env: point_maze_env
+  - /agent: random_agent
+
+
+horizon_steps: 2
+act_steps: 2
+
+max_steps: 150
+
+num_envs: 10
+
+obs_dim: 6
+action_dim: 2
+
+env:
+  env:
+    maze_map: [[1, 1, 1, 1, 1, 1, 1],
+              [1, 0, 0, 0, 0, 0, 1],
+              [1, 0, 0, 0, 0, 0, 1],
+              [1, 0, 0, 0, 0, 0, 1],
+              [1, 1, 1, 1, 1, 1, 1]]

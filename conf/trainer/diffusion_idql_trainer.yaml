@@ -1,0 +1,51 @@
+
+defaults:
+  - base_trainer
+
+_target_: rpl.trainers.diffusion_idql_trainer.IDQLTrainer
+num_train_iters: 200
+num_critic_warmup_iters: 5
+num_steps: ${eval:'round(${max_steps} / ${act_steps})'}
+act_steps: ${horizon_steps}
+horizon_steps: ${horizon_steps}
+num_envs: ${num_envs}
+reset_at_iteration: true
+
+use_tensorboard: True
+tensorboard_log_dir: ${trainer.output_dir}/tensorboard/
+
+agent: ${agent}
+
+gamma: 0.99
+buffer_size: 50000
+critic_tau: 0.005
+
+val_freq: 10
+
+batch_size: 64
+replay_ratio: 2
+scale_reward_factor: 1.0
+
+actor_lr: 1e-4
+actor_weight_decay: 0
+critic_lr: 1e-4
+critic_weight_decay: 0
+
+actor_lr_scheduler:
+  first_cycle_steps: 200
+  min_lr: 1e-6
+  warmup_steps: 10
+
+critic_lr_scheduler:
+  first_cycle_steps: 200
+  min_lr: 1e-6
+  warmup_steps: 10
+
+# batch_size: 1000
+
+# obs_dim: ${obs_dim}
+# action_dim: ${action_dim}
+# num_cond_steps: ${cond_steps}
+
+# act_steps is the number of action inputs the critic expects to process or evaluate
+# act_steps: ${horizon_steps}

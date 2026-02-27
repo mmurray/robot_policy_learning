@@ -1,0 +1,48 @@
+# @package _global_
+# BC pretrain diffusion policy on robomimic Lift (matching DPPO config exactly)
+# Usage: python -m rpl.scripts.train_model experiment=robomimic/lift_diffusion_pretrain
+
+defaults:
+  - /model: diffusion
+  - /trainer: bc_trainer
+  - /dataset@train_dataset: npz_seq_dataset
+
+obs_dim: 19
+action_dim: 7
+horizon_steps: 4
+act_steps: 4
+cond_steps: 1
+
+env_name: lift
+max_steps: 300
+
+# No env needed for BC pretraining
+env: null
+num_envs: 0
+
+train_dataset:
+  dataset_path: "${data_root}/robomimic/lift/train.npz"
+  horizon_steps: ${horizon_steps}
+  cond_steps: ${cond_steps}
+
+model:
+  network:
+    time_dim: 16
+    mlp_dims: [512, 512, 512]
+    residual_style: True
+    use_layernorm: False
+    activation_type: Mish
+  denoising_steps: 20
+  predict_epsilon: True
+  denoised_clip_value: 1.0
+
+trainer:
+  run_name: lift_diffusion_pretrain_${now:%Y-%m-%d}_${now:%H-%M-%S}
+  batch_size: 256
+  epochs: 3000
+  learning_rate: 1e-4
+  weight_decay: 1e-6
+  first_cycle_steps: 3000
+  warmup_steps: 100
+  min_lr: 1e-5
+  save_model_freq: 500

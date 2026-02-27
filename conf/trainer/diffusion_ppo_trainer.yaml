@@ -1,0 +1,47 @@
+
+defaults:
+  - base_trainer
+
+_target_: rpl.trainers.diffusion_ppo_trainer.DiffusionPPOTrainer
+
+# batch_size: 10
+run_name: ${env.env_name}_${model.model_name}_${now:%Y-%m-%d}_${now:%H-%M-%S}
+output_dir: ${data_root}/training_runs/${trainer.run_name}
+
+
+num_train_iters: 1000
+num_critic_warmup_iters: 1
+num_steps: ${eval:'round(${max_steps} / ${act_steps})'}
+gamma: 0.999
+actor_lr: 1e-5
+actor_weight_decay: 0
+actor_lr_scheduler:
+  first_cycle_steps: 10000
+  warmup_steps: 10
+  min_lr: 1e-6
+critic_lr: 1e-3
+critic_weight_decay: 0
+critic_lr_scheduler:
+  first_cycle_steps: 10000
+  warmup_steps: 10
+  min_lr: 1e-3
+save_model_freq: 50
+val_freq: 10
+# render:
+#   freq: 1
+#   num: 0
+# PPO specific
+reward_scale_running: True
+reward_scale_const: 1.0
+gae_lambda: 0.95
+batch_size: 17600
+update_epochs: 5
+vf_coef: 0.5
+target_kl: 1
+
+obs_dim: ${obs_dim}
+action_dim: ${action_dim}
+num_cond_steps: ${cond_steps}
+
+# act_steps is the number of action inputs the critic expects to process or evaluate
+act_steps: ${horizon_steps}

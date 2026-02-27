@@ -1,0 +1,54 @@
+defaults:
+  - base_trainer
+
+_target_: rpl.trainers.gaussian_rlpd_trainer.GaussianRLPDTrainer
+
+# Required trainer args
+gamma: 0.99
+buffer_size: 50000
+num_train_iters: 100
+val_freq: 10
+num_steps: ${eval:'round(${max_steps} / ${act_steps})'}  # steps per iteration
+
+use_tensorboard: True
+tensorboard_log_dir: ${trainer.output_dir}/tensorboard/
+
+# Optimization
+actor_lr: 1e-5
+actor_weight_decay: 0
+critic_lr: 1e-4
+critic_weight_decay: 0
+
+actor_lr_scheduler:
+  first_cycle_steps: 200
+  min_lr: 1e-6
+  warmup_steps: 10
+
+critic_lr_scheduler:
+  first_cycle_steps: 200
+  min_lr: 1e-6
+  warmup_steps: 10
+
+# Entropy temperature (SAC-style)
+init_temperature: 0.1
+target_entropy: ${eval:'-${action_dim} * ${act_steps}'}
+
+# Target network update
+target_ema_rate: 0.005
+
+# Critic updates per train step
+critic_num_update: 16
+
+# Optional arguments with defaults already in trainer
+scale_reward_factor: 1.0
+n_explore_steps: 10
+# eval_deterministic: false
+batch_size: 256
+
+act_steps: ${horizon_steps}
+obs_dim: ${obs_dim}
+action_dim: ${action_dim}
+num_cond_steps: ${cond_steps}
+
+n_eval_episode: 1000
+offline_dataset: ${offline_dataset}

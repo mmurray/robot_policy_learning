@@ -1,0 +1,93 @@
+
+# @package _global_
+defaults:
+  - point_maze_open_gaussian
+  - /trainer: gaussian_ppo_trainer
+  - override /model: gaussian_ppo
+
+device: "cuda:0"
+num_envs: 1000
+
+# obs_dim: 6
+# cond_steps: 1
+# action_dim: 2
+# horizon_steps: 2
+# act_steps: 2
+
+eval:
+  num_episodes: 100
+  # best_reward_threshold_for_success: 1
+
+trainer:
+  best_reward_threshold_for_success: 1
+  sparse_reward: True
+
+model:
+  network_path: /data/rpl/training_runs/point_maze_gaussian_2025-05-07_12-58-15/final_model.pt
+  actor:
+    mlp_dims: [256, 256, 256]
+    residual_style: True
+    use_layernorm: True
+  critic:
+    mlp_dims: [256, 256, 256]
+    residual_style: True
+    use_layernorm: True
+
+# model:
+#   clip_ploss_coef: 0.01
+#   randn_clip_value: 3
+#   #
+#   network:
+#     _target_: rpl.models.common.mlp_gaussian.Gaussian_MLP
+#     mlp_dims: [256, 256, 256]
+#     residual_style: True
+#     use_layernorm: True
+#     fixed_std: 0.1
+#     cond_dim: ${eval:'${obs_dim} * ${cond_steps}'}
+#     horizon_steps: ${horizon_steps}
+#     action_dim: ${action_dim}
+#   horizon_steps: ${horizon_steps}
+  # device: ${device}
+
+# trainer:
+#   num_envs: ${num_envs}
+#   best_reward_threshold_for_success: 1
+#   sparse_reward: true
+#   n_explore_steps: 10000
+#   critic_num_update: 4
+#   target_ema_rate: 0.005
+#   init_temperature: 0.1
+#   target_entropy: ${eval:'-${action_dim}'}
+#   scale_reward_factor: 1.0
+
+# model:
+#   actor:
+#     time_dim: 16
+#     mlp_dims: [256, 256, 256]
+#     cond_mlp_dims: [128, 32]
+#     use_layernorm: True
+#     residual_style: True
+#     activation_type: ReLU
+#   critic_q:
+#     _target_: rpl.models.common.critic.CriticObsAct
+#     action_dim: ${action_dim}
+#     action_steps: ${act_steps}
+#     cond_dim: ${eval:'${obs_dim} * ${cond_steps}'}
+#     mlp_dims: [128, 128, 128]
+#     activation_type: Mish
+#     residual_style: True
+#   critic_v: null  # RLPD doesn't use V-function
+#   use_ddim: false
+#   denoising_steps: 50
+#   ddim_steps: 3
+#   ft_denoising_steps: 3
+
+
+# model:
+#   network:
+#     mlp_dims: [256, 256, 256]
+#     use_layernorm: False
+#     residual_style: False
+# model:
+
+

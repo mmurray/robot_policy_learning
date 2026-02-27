@@ -1,0 +1,21 @@
+
+
+model: ${model}
+env: ${env}
+train_dataset: ${train_dataset}
+val_dataset: ${val_dataset}
+num_envs: ${num_envs}
+run_name: ${env.env_name}_${model.model_name}_${now:%Y-%m-%d}_${now:%H-%M-%S}
+output_dir: ${data_root}/training_runs/${trainer.run_name}
+
+horizon_steps: ${horizon_steps}
+seed: ${seed}
+device: ${device}
+
+save_videos: False
+save_model_freq: 500
+val_freq: 500
+
+use_wandb: ${use_wandb}
+
+reset_within_step: False

@@ -1,0 +1,36 @@
+
+
+# @package _global_
+defaults:
+  - point_maze_open_diffusion
+  - /trainer: bc_trainer
+  - /dataset@train_dataset: hdf5_seq_dataset
+  - /dataset@val_dataset: hdf5_seq_dataset
+
+train_dataset:
+  file_paths: ["${data_root}/collections/point_maze_open_expert_25.hdf5"]
+  cond_steps: ${cond_steps}
+
+val_dataset:
+  file_paths: ["${data_root}/collections/point_maze_open_expert_validation_1k.hdf5"]
+  cond_steps: ${cond_steps}
+
+trainer:
+  batch_size: 36
+  epochs: 25
+  learning_rate: 1e-4
+  weight_decay: 1e-6
+  first_cycle_steps: 25
+  warmup_steps: 2
+  min_lr: 1e-5
+  val_freq: 10
+
+model:
+  network:
+    time_dim: 16
+    mlp_dims: [512, 512, 512]
+    # cond_mlp_dims: [128, 32]
+    use_layernorm: False
+    residual_style: True
+    activation_type: Mish
+# model:

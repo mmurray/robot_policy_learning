@@ -1,0 +1,43 @@
+
+# @package _global_
+# DSRL: Finetune diffusion policy via noise-space SAC (SB3)
+# Usage: python -m rpl.scripts.train_dsrl experiment=point_maze_open_diffusion_dsrl model.network_path=/path/to/pretrained.pt
+defaults:
+  - point_maze_open_diffusion
+
+device: "cuda:0"
+num_envs: 1
+
+obs_dim: 6
+cond_steps: 1
+action_dim: 2
+horizon_steps: 2
+act_steps: 2
+
+model:
+  network_path: null  # Set via CLI
+  use_ddim: True
+  ddim_steps: 5
+
+# DSRL hyperparameters (matching reference: https://arxiv.org/abs/2410.02169)
+dsrl:
+  action_magnitude: 1.5
+  init_rollout_steps: 200
+  actor_lr: 3e-4
+  batch_size: 256
+  tau: 0.005
+  gamma: 0.99
+  utd: 20
+  train_freq: 1
+  use_layer_norm: True
+  layer_size: 256
+  num_layers: 3
+  n_critics: 2
+  ent_coef: -1    # -1 = "auto"
+  target_ent: -1  # -1 = "auto"
+  buffer_size: 200000
+  total_timesteps: 100000
+  n_eval_envs: 1
+  eval_freq: 1000
+  n_eval_episodes: 20
+  save_freq: 5000

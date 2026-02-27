@@ -1,0 +1,4 @@
+# @package _global_
+defaults:
+  - /env: fetch_reach
+  - /agent: random_agent

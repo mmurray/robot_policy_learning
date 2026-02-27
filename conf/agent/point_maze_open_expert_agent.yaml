@@ -1,0 +1,4 @@
+_target_: rpl.agents.planners.point_maze_open_expert_agent.PointMazeOpenExpertPlannerAgent
+agent_name: expert
+version: 0
+horizon_steps: ${horizon_steps}

@@ -1,0 +1,39 @@
+_target_: rpl.models.rl.gaussian_rlpd.RLPD_Gaussian
+model_name: gaussian_rlpd
+network_path: null
+device: "cuda:0"
+tanh_output: true
+randn_clip_value: 10
+n_critics: 4
+backup_entropy: true
+horizon_steps: ${horizon_steps}
+# obs_dim: ${obs_dim}
+# action_dim: ${action_dim}
+
+# Actor network
+actor:
+  _target_: rpl.models.common.mlp_gaussian.Gaussian_MLP
+  mlp_dims: [512, 512, 512]
+  # residual_style: True
+  tanh_output: False  # squash after sampling instead
+  fixed_std: 0.5
+  learn_fixed_std: False
+  # std_min: 0.01
+  # std_max: 1.0
+  cond_dim: ${eval:'${obs_dim} * ${cond_steps}'}
+  horizon_steps: ${horizon_steps}
+  action_dim: ${action_dim}
+  activation_type: Mish
+
+# Critic network
+critic:
+  _target_: rpl.models.common.critic.CriticObsAct
+  action_dim: ${action_dim}
+  action_steps: ${horizon_steps}
+  # action_steps: 1
+  cond_dim: ${eval:'${obs_dim} * ${cond_steps}'}
+  use_layernorm: True
+  double_q: False # use ensemble
+  mlp_dims: [512, 512, 512]
+  activation_type: Mish
+  residual_style: False
